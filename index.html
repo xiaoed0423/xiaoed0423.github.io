@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0d0610">
-    <title>给你的秘密宇宙</title>
+    <title>给小ed的礼物 · 小狗大王</title>
     <style>
         :root {
             --c-bg-deep:    #0d0610;
@@ -270,9 +270,20 @@
                 btn.dataset.musicReady = '1';
                 const audio = getAudio();
                 const savedTime = Number(sessionStorage.getItem(TIME_KEY));
-                if (Number.isFinite(savedTime) && savedTime > 0) {
-                    const restore = () => { try { audio.currentTime = savedTime; } catch (e) {} };
-                    audio.readyState > 0 ? restore() : audio.addEventListener('loadedmetadata', restore, { once: true });
+                const restoreTime = () => {
+                    if (!Number.isFinite(savedTime) || savedTime <= 0) {
+                        return;
+                    }
+
+                    try {
+                        audio.currentTime = savedTime;
+                    } catch (e) {}
+                };
+
+                if (audio.readyState > 0) {
+                    restoreTime();
+                } else {
+                    audio.addEventListener('loadedmetadata', restoreTime, { once: true });
                 }
                 function sync(isPlaying) {
                     btn.classList.toggle('is-playing', isPlaying);
@@ -281,33 +292,39 @@
                     btn.setAttribute('aria-label', label);
                     btn.title = label;
                 }
-                let shouldPlayMusic = true;
+                let shouldPlayMusic = sessionStorage.getItem(PLAY_KEY) !== '0';
+
+                const saveMusicState = () => {
+                    sessionStorage.setItem(TIME_KEY, String(audio.currentTime || 0));
+                    sessionStorage.setItem(PLAY_KEY, shouldPlayMusic ? '1' : '0');
+                };
 
                 async function play() {
                     shouldPlayMusic = true;
 
                     try {
                         await audio.play();
-                        sessionStorage.setItem(PLAY_KEY, '1');
+                        saveMusicState();
                         sync(true);
                     } catch (e) {
-                        sessionStorage.setItem(PLAY_KEY, '1');
+                        saveMusicState();
                         sync(false);
                     }
                 }
                 function pause() {
                     shouldPlayMusic = false;
                     audio.pause();
-                    sessionStorage.setItem(PLAY_KEY, '0');
+                    saveMusicState();
                     sync(false);
                 }
                 btn.addEventListener('click', () => audio.paused ? play() : pause());
                 audio.addEventListener('play', () => sync(true));
                 audio.addEventListener('pause', () => sync(false));
-                window.addEventListener('pagehide', () => {
-                    sessionStorage.setItem(TIME_KEY, String(audio.currentTime || 0));
-                    sessionStorage.setItem(PLAY_KEY, shouldPlayMusic ? '1' : '0');
-                });
+                audio.addEventListener('timeupdate', saveMusicState);
+                audio.addEventListener('pause', saveMusicState);
+                document.addEventListener('click', saveMusicState, true);
+                window.addEventListener('pagehide', saveMusicState);
+                window.addEventListener('beforeunload', saveMusicState);
                 sync(!audio.paused);
 
                 const resume = () => {
@@ -315,8 +332,9 @@
                         play();
                     }
                 };
-
-                play();
+                if (shouldPlayMusic) {
+                    play();
+                }
                 window.addEventListener('pointerdown', resume, { passive: true });
                 window.addEventListener('keydown', resume);
             };

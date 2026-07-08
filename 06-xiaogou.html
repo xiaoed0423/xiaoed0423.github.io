@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>可以一直陪在小狗大王身边吗</title>
+    <title>给小ed的礼物 · 小狗大王</title>
     <link rel="stylesheet" href="./xiaogou-assets/style.css">
     <link rel="stylesheet" href="./assets/dog-theme.css">
     <style>
@@ -344,9 +344,20 @@ if(firstLevelDomain == 1){
                 window.__giftMusicAudio = audio;
 
                 const savedTime = Number(sessionStorage.getItem(TIME_KEY));
-                if (Number.isFinite(savedTime) && savedTime > 0) {
-                    const restore = () => { try { audio.currentTime = savedTime; } catch (e) {} };
-                    audio.readyState > 0 ? restore() : audio.addEventListener('loadedmetadata', restore, { once: true });
+                const restoreTime = () => {
+                    if (!Number.isFinite(savedTime) || savedTime <= 0) {
+                        return;
+                    }
+
+                    try {
+                        audio.currentTime = savedTime;
+                    } catch (e) {}
+                };
+
+                if (audio.readyState > 0) {
+                    restoreTime();
+                } else {
+                    audio.addEventListener('loadedmetadata', restoreTime, { once: true });
                 }
 
                 const sync = isPlaying => {
@@ -356,34 +367,40 @@ if(firstLevelDomain == 1){
                     btn.setAttribute('aria-label', label);
                     btn.title = label;
                 };
-                let shouldPlayMusic = true;
+                let shouldPlayMusic = sessionStorage.getItem(PLAY_KEY) !== '0';
+
+                const saveMusicState = () => {
+                    sessionStorage.setItem(TIME_KEY, String(audio.currentTime || 0));
+                    sessionStorage.setItem(PLAY_KEY, shouldPlayMusic ? '1' : '0');
+                };
 
                 const play = async () => {
                     shouldPlayMusic = true;
 
                     try {
                         await audio.play();
-                        sessionStorage.setItem(PLAY_KEY, '1');
+                        saveMusicState();
                         sync(true);
                     } catch (e) {
-                        sessionStorage.setItem(PLAY_KEY, '1');
+                        saveMusicState();
                         sync(false);
                     }
                 };
                 const pause = () => {
                     shouldPlayMusic = false;
                     audio.pause();
-                    sessionStorage.setItem(PLAY_KEY, '0');
+                    saveMusicState();
                     sync(false);
                 };
 
                 btn.addEventListener('click', () => audio.paused ? play() : pause());
                 audio.addEventListener('play', () => sync(true));
                 audio.addEventListener('pause', () => sync(false));
-                window.addEventListener('pagehide', () => {
-                    sessionStorage.setItem(TIME_KEY, String(audio.currentTime || 0));
-                    sessionStorage.setItem(PLAY_KEY, shouldPlayMusic ? '1' : '0');
-                });
+                audio.addEventListener('timeupdate', saveMusicState);
+                audio.addEventListener('pause', saveMusicState);
+                document.addEventListener('click', saveMusicState, true);
+                window.addEventListener('pagehide', saveMusicState);
+                window.addEventListener('beforeunload', saveMusicState);
                 sync(!audio.paused);
 
                 const resume = () => {
@@ -391,8 +408,9 @@ if(firstLevelDomain == 1){
                         play();
                     }
                 };
-
-                play();
+                if (shouldPlayMusic) {
+                    play();
+                }
                 window.addEventListener('pointerdown', resume, { passive: true });
                 window.addEventListener('keydown', resume);
             }
