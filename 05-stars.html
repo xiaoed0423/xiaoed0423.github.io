@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0d0610">
+    <title>给你的秘密宇宙 · 星光收尾</title>
+    <style>
+        :root {
+            --c-bg-deep:    #0d0610;
+            --c-rose:       #ff3d6a;
+            --c-rose-dark:  #ea0037;
+            --c-rose-light: #ff7a9e;
+            --c-text:       #fff0f5;
+            --c-text-dim:   rgba(255, 220, 234, 0.78);
+            --c-border:     rgba(255, 255, 255, 0.12);
+            --radius-card:  22px;
+            --radius-pill:  999px;
+            --font-main:    'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: radial-gradient(ellipse at 50% 40%, #1e0a22 0%, #080210 55%, var(--c-bg-deep) 100%);
+            overflow: hidden;
+            font-family: var(--font-main);
+            color: var(--c-text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            min-height: 100svh;
+        }
+
+        /* ── Canvas ── */
+        #canvas {
+            position: fixed; inset: 0; z-index: 1;
+        }
+
+        .wish-button {
+            position: relative;
+            width: clamp(100px, 22vw, 126px);
+            height: clamp(100px, 22vw, 126px);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            border: none;
+            padding: 0;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.98) 0 18%, transparent 19%),
+                radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.9) 0 43%, rgba(226, 246, 253, 0.82) 44% 66%, transparent 67%),
+                linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(185, 221, 236, 0.72));
+            box-shadow:
+                0 0 0 16px rgba(255, 255, 255, 0.14),
+                0 18px 44px rgba(82, 141, 172, 0.22),
+                0 0 70px rgba(158, 207, 231, 0.36),
+                inset 0 1px 0 rgba(255, 255, 255, 0.96);
+            animation: wishPulse 1.8s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+            will-change: transform;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .wish-button:hover {
+            box-shadow:
+                0 0 0 18px rgba(255, 255, 255, 0.18),
+                0 22px 54px rgba(82, 141, 172, 0.27),
+                0 0 86px rgba(158, 207, 231, 0.46),
+                inset 0 1px 0 rgba(255, 255, 255, 0.98);
+        }
+
+        .wish-button:focus-visible {
+            outline: 2px solid rgba(255,255,255,0.9);
+            outline-offset: 16px;
+        }
+
+        .wish-button::before {
+            content: "";
+            position: absolute;
+            inset: 12px;
+            border: 1px solid rgba(127, 167, 189, 0.24);
+            border-radius: 50%;
+            box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.65);
+            pointer-events: none;
+        }
+
+        .wish-star {
+            position: relative;
+            width: 58%;
+            height: 58%;
+            background:
+                linear-gradient(145deg, #ffffff 0%, #e7f7fd 46%, #8eb7cc 100%);
+            clip-path: polygon(
+                50% 0%,
+                61% 34%,
+                98% 35%,
+                68% 56%,
+                79% 92%,
+                50% 70%,
+                21% 92%,
+                32% 56%,
+                2% 35%,
+                39% 34%
+            );
+            filter:
+                drop-shadow(0 10px 18px rgba(82, 141, 172, 0.22))
+                drop-shadow(0 0 12px rgba(255, 255, 255, 0.82));
+        }
+
+        @keyframes wishPulse {
+            0%, 35%, 70%, 100% { transform: scale(1); }
+            17%                { transform: scale(1.1); }
+            52%                { transform: scale(1.04); }
+        }
+
+        /* 揭示时的光晕爆开 */
+        @keyframes haloReveal {
+            0%   { transform: scale(0.8); opacity: 0.8; }
+            50%  { transform: scale(2.8); opacity: 0.4; }
+            100% { transform: scale(5);   opacity: 0; }
+        }
+
+        .reveal-halo {
+            position: fixed;
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(255, 140, 170, 0.5) 0%, transparent 70%);
+            pointer-events: none; z-index: 9;
+            animation: haloReveal 1.2s ease-out forwards;
+        }
+
+        /* ── 提示文字 ── */
+        .hint {
+            position: fixed;
+            bottom: 120px; left: 50%;
+            transform: translateX(-50%);
+            z-index: 10; width: min(82vw, 500px);
+            text-align: center;
+            font-size: 1rem; line-height: 1.95;
+            letter-spacing: 0.05rem;
+            animation: hintPulse 2.5s ease-in-out infinite;
+            color: var(--c-text-dim);
+            pointer-events: none;
+        }
+
+        @keyframes hintPulse {
+            0%, 100% { opacity: 0.5; }
+            50%       { opacity: 1; }
+        }
+
+        /* ── info-btn ── */
+        .info-btn {
+            position: fixed;
+            top: max(16px, env(safe-area-inset-top, 0px)); right: 20px;
+            z-index: 100;
+            border: 1px solid rgba(255,255,255,0.22); padding: 8px 18px;
+            border-radius: var(--radius-pill); cursor: pointer;
+            color: rgba(255,220,234,0.9); font-family: var(--font-main); font-size: 0.85rem;
+            background: rgba(14, 8, 22, 0.72);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            transition: background 0.22s, border-color 0.22s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .info-btn:hover { background: rgba(255,61,106,0.14); border-color: rgba(255,120,155,0.38); }
+
+        /* ── Modal ── */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0; z-index: 200;
+            background: rgba(5, 2, 10, 0.55);
+            backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+            align-items: center; justify-content: center;
+        }
+        .modal-overlay.is-open { display: flex; }
+        .modal {
+            background: rgba(18, 8, 28, 0.97);
+            border: 1px solid rgba(255, 61, 106, 0.35);
+            padding: 32px 28px; border-radius: var(--radius-card);
+            text-align: center; width: min(calc(100vw - 40px), 360px);
+            box-shadow: 0 0 0 1px rgba(255,61,106,0.08), 0 20px 50px rgba(0,0,0,0.5), 0 0 40px rgba(255,61,106,0.15);
+        }
+        .modal h2 { margin: 0 0 14px; color: var(--c-rose-light); font-size: 1.15rem; font-weight: 500; letter-spacing: 0.06rem; }
+        .modal p  { line-height: 1.9; color: rgba(255,236,244,0.86); font-size: 0.95rem; margin: 0; }
+        .close-btn {
+            margin-top: 22px; padding: 9px 28px;
+            background: linear-gradient(135deg, var(--c-rose), var(--c-rose-dark));
+            border: none; color: white; font-family: var(--font-main); font-size: 0.9rem;
+            border-radius: var(--radius-pill); cursor: pointer;
+            transition: opacity 0.2s, transform 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .close-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+
+        /* ── Nav ── */
+        .nav {
+            position: fixed;
+            left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px));
+            transform: translateX(-50%);
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+            z-index: 50; width: min(92vw, 600px);
+        }
+        .nav-link {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 140px; padding: 12px 20px; border-radius: var(--radius-pill);
+            text-decoration: none; border: 1px solid var(--c-border);
+            color: rgba(255,220,234,0.88); font-family: var(--font-main); font-size: 0.9rem;
+            background: rgba(14, 8, 22, 0.72);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            transition: opacity 0.28s, transform 0.28s, background 0.28s, border-color 0.28s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .nav-link:hover { background: rgba(255,61,106,0.1); border-color: rgba(255,100,140,0.3); transform: translateY(-1px); }
+        .nav-link.primary { border-color: rgba(255,90,130,0.55); background: rgba(255,61,106,0.16); color: #fff; }
+        .nav-link.primary:hover { background: rgba(255,61,106,0.26); border-color: rgba(255,120,155,0.7); }
+        .nav-link.is-hidden { opacity: 0; pointer-events: none; transform: translateY(8px); }
+        .nav-link.is-visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+        @media (max-width: 520px) {
+            .hint { bottom: 250px; font-size: 0.92rem; }
+            .nav-link { width: 100%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .wish-button { animation: none; }
+            .hint { animation: none; opacity: 0.8; }
+        }
+    </style>
+    <link rel="stylesheet" href="./assets/dog-theme.css">
+</head>
+<body>
+    <button class="wish-button" id="wishTrigger" aria-label="揭晓最后答案">
+        <span class="wish-star" aria-hidden="true"></span>
+    </button>
+    <div class="hint" id="hintText"></div>
+
+    <button class="music-btn" id="musicToggle" type="button" aria-label="播放音乐" aria-pressed="false" title="播放音乐">
+        <span class="music-disc" aria-hidden="true"></span>
+    </button>
+    <button id="openModal" type="button" hidden></button>
+    <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true"
+         aria-labelledby="modalTitle" aria-describedby="modalDesc" tabindex="-1">
+        <div class="modal">
+            <h2 id="modalTitle"></h2>
+            <p id="modalDesc"></p>
+            <button class="close-btn" id="closeModal">关闭</button>
+        </div>
+    </div>
+
+    <canvas id="canvas" aria-hidden="true"></canvas>
+
+    <nav class="nav" aria-label="页面导航">
+        <a class="nav-link" href="./04-heart.html">回到上一页</a>
+        <a class="nav-link primary is-hidden" id="homeLink" href="./index.html" tabindex="-1">回到开场</a>
+    </nav>
+
+    <script>
+        const CONFIG = {
+            pageTitle:    '给你的秘密宇宙 · 星光收尾',
+            targetText:   '小ed和小狗大王永远天下第一好！',
+            hintText:     '点一下，把最后这段话留在星光里。',
+            modalTitle:   '后来所有日常，都更想和你有关',
+            modalDesc:    '真正重要的人，不一定总是出现在最热烈的时刻，却会出现在你每一次想分享、想依赖、想并肩的时候。'
+        };
+
+        document.title = CONFIG.pageTitle;
+        document.getElementById('hintText').innerText    = CONFIG.hintText;
+        document.getElementById('modalTitle').innerText  = CONFIG.modalTitle;
+        document.getElementById('modalDesc').innerText   = CONFIG.modalDesc;
+
+        // ── 星光粒子系统 ──
+        const canvas = document.getElementById('canvas');
+        const ctx    = canvas.getContext('2d');
+        let W = canvas.width  = window.innerWidth;
+        let H = canvas.height = window.innerHeight;
+
+        const particles = [];
+        const targets   = [];
+        const textLayout = {
+            lines: [],
+            fontSize: 0,
+            lineHeight: 0,
+            top: 0
+        };
+        let state    = 'wandering';
+        let revealed = false;
+        let isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // 离屏多行文字渲染生成目标坐标
+        function rebuildTargets() {
+            targets.length = 0;
+
+            const TW = Math.min(900, Math.floor(W * 0.88));
+            const fontSize = Math.max(30, Math.min(62, Math.floor(W * 0.072)));
+            const lineHeight = Math.floor(fontSize * 1.55);
+            const paddingX = Math.max(16, Math.floor(fontSize * 0.9));
+            const maxLineWidth = TW - paddingX * 2;
+            const offscreen = document.createElement('canvas');
+            const octx = offscreen.getContext('2d');
+
+            octx.font = `700 ${fontSize}px 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+
+            function splitText(text) {
+                const lines = [];
+                let current = '';
+                for (const char of text) {
+                    const candidate = current + char;
+                    const shouldBreak = octx.measureText(candidate).width > maxLineWidth && current.length > 0;
+                    if (shouldBreak) {
+                        lines.push(current);
+                        current = char;
+                    } else {
+                        current = candidate;
+                    }
+                }
+                if (current) lines.push(current);
+                return lines;
+            }
+
+            const lines = splitText(CONFIG.targetText);
+            const TH = Math.max(220, lines.length * lineHeight + lineHeight);
+            offscreen.width  = TW;
+            offscreen.height = TH;
+
+            textLayout.lines = lines;
+            textLayout.fontSize = fontSize;
+            textLayout.lineHeight = lineHeight;
+            textLayout.top = H / 2 - ((lines.length - 1) * lineHeight) / 2;
+
+            octx.font        = `700 ${fontSize}px 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+            octx.textAlign   = 'center';
+            octx.textBaseline = 'middle';
+            octx.fillStyle   = 'white';
+            lines.forEach((line, index) => {
+                const y = TH / 2 - ((lines.length - 1) * lineHeight) / 2 + index * lineHeight;
+                octx.fillText(line, TW / 2, y);
+            });
+
+            const data    = octx.getImageData(0, 0, TW, TH).data;
+            const offsetX = W / 2 - TW / 2;
+            const offsetY = H / 2 - TH / 2;
+            const step    = 2;
+            const textColors = ['#17374d', '#1d4359', '#274f63', '#385f6c', '#5b625c'];
+
+            for (let y = 0; y < TH; y += step) {
+                for (let x = 0; x < TW; x += step) {
+                    if (data[(y * TW + x) * 4 + 3] > 128) {
+                        const color = textColors[Math.floor((y / TH) * textColors.length)] || textColors[0];
+                        targets.push({ x: x + offsetX, y: y + offsetY, color });
+                    }
+                }
+            }
+        }
+
+        rebuildTargets();
+
+        // 粒子调色板：柔和星尘色，避免红蓝噪点压过正文
+        const PALETTES = ['#f7edd8', '#e7d2ba', '#d6e7ec', '#b8d1da', '#d9c0b1'];
+
+        class Star {
+            constructor() {
+                this.x  = Math.random() * W;
+                this.y  = Math.random() * H;
+                this.vx = (Math.random() - 0.5) * 0.28;
+                this.vy = (Math.random() - 0.5) * 0.28;
+                this.color = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+                this.size  = Math.random() * 0.42 + 0.5;
+                this.target = null;
+                this.alpha  = Math.random() * 0.45 + 0.18;
+                this.alphaDir = Math.random() > 0.5 ? 1 : -1;
+                this.alphaSpeed = Math.random() * 0.008 + 0.003;
+            }
+
+            update() {
+                if (state === 'wandering') {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    if (this.x < -10) this.x = W + 10;
+                    if (this.x > W + 10) this.x = -10;
+                    if (this.y < -10) this.y = H + 10;
+                    if (this.y > H + 10) this.y = -10;
+
+                    this.alpha += this.alphaSpeed * this.alphaDir;
+                    if (this.alpha >= 1)   { this.alpha = 1;   this.alphaDir = -1; }
+                    if (this.alpha <= 0.1) { this.alpha = 0.1; this.alphaDir =  1; }
+                } else if (state === 'forming' && this.target) {
+                    const dx   = this.target.x - this.x;
+                    const dy   = this.target.y - this.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist > 1) {
+                        const ease  = dist > 120 ? 0.032 : 0.058;
+                        const drift = dist > 120 ? 0.65 : 1.1;
+                        this.x += dx * ease + (dx / dist) * drift;
+                        this.y += dy * ease + (dy / dist) * drift;
+                    } else {
+                        this.x = this.target.x;
+                        this.y = this.target.y;
+                    }
+                    this.alpha = 1;
+                }
+            }
+
+            draw() {
+                ctx.globalAlpha = Math.max(0, Math.min(1, this.alpha));
+                const color = state === 'forming' && this.target?.color ? this.target.color : this.color;
+                const radius = state === 'forming' ? this.size + 0.32 : this.size;
+                ctx.fillStyle   = color;
+                ctx.shadowColor = color;
+                ctx.shadowBlur  = state === 'forming' ? 1.4 : 1.5;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        // 初始化星星
+        const STAR_COUNT = isReduced ? 80 : 140;
+        for (let i = 0; i < STAR_COUNT; i++) particles.push(new Star());
+
+        function assignTargets() {
+            // Fisher-Yates 洗牌目标点
+            const shuffled = [...targets];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            particles.forEach((p, i) => {
+                p.target = i < shuffled.length ? shuffled[i] : null;
+            });
+            // 补充粒子以覆盖所有目标点
+            if (shuffled.length > particles.length) {
+                for (let i = particles.length; i < shuffled.length; i++) {
+                    const s = new Star();
+                    s.target = shuffled[i];
+                    particles.push(s);
+                }
+            }
+        }
+
+        assignTargets();
+
+        function drawTextGuide() {
+            if (state !== 'forming' || textLayout.lines.length === 0) return;
+            ctx.save();
+            ctx.globalAlpha = 0.12;
+            ctx.fillStyle = '#17374d';
+            ctx.font = `700 ${textLayout.fontSize}px 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            textLayout.lines.forEach((line, index) => {
+                ctx.fillText(line, W / 2, textLayout.top + index * textLayout.lineHeight);
+            });
+            ctx.restore();
+        }
+
+        // 渲染循环：用 clearRect 代替半透明 fillRect，避免额外合成开销
+        let lastTime = 0;
+        function animate(ts) {
+            const dt = ts - lastTime;
+            // 限制帧率到 ~60fps，避免高刷设备无效绘制
+            if (dt < 14) { requestAnimationFrame(animate); return; }
+            lastTime = ts;
+
+            ctx.clearRect(0, 0, W, H);
+
+            // 漫游状态用轻微拖尾感
+            if (state === 'wandering') {
+                ctx.globalAlpha = 0.18;
+                ctx.fillStyle   = '#08020f';
+                ctx.fillRect(0, 0, W, H);
+            }
+
+            ctx.globalAlpha = 1;
+            drawTextGuide();
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+            }
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(animate);
+        }
+
+        // Modal
+        const modalOverlay  = document.getElementById('modalOverlay');
+        const openModalBtn  = document.getElementById('openModal');
+        const closeModalBtn = document.getElementById('closeModal');
+        let lastFocused = null;
+
+        function openModal() { lastFocused = document.activeElement; modalOverlay.classList.add('is-open'); closeModalBtn.focus(); }
+        function closeModal() { modalOverlay.classList.remove('is-open'); (lastFocused instanceof HTMLElement ? lastFocused : openModalBtn).focus(); }
+
+        openModalBtn.addEventListener('click', openModal);
+        closeModalBtn.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalOverlay.classList.contains('is-open')) closeModal(); });
+
+        // 揭示动作
+        const wishTrigger = document.getElementById('wishTrigger');
+        const homeLink    = document.getElementById('homeLink');
+
+        function revealAnswer() {
+            if (revealed) return;
+            state    = 'forming';
+            revealed = true;
+
+            wishTrigger.style.display = 'none';
+            document.getElementById('hintText').style.display = 'none';
+            document.body.classList.add('stars-revealed');
+
+            // 光晕爆开效果
+            const halo = document.createElement('div');
+            halo.className = 'reveal-halo';
+            document.body.appendChild(halo);
+            halo.addEventListener('animationend', () => halo.remove());
+
+            assignTargets();
+
+            homeLink.tabIndex    = 0;
+            homeLink.classList.remove('is-hidden');
+            homeLink.classList.add('is-visible');
+        }
+
+        wishTrigger.addEventListener('click', revealAnswer);
+        wishTrigger.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); revealAnswer(); }
+        });
+
+        // Resize（debounced）
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                W = canvas.width  = window.innerWidth;
+                H = canvas.height = window.innerHeight;
+                rebuildTargets();
+                if (state === 'forming') assignTargets();
+            }, 150);
+        });
+
+        requestAnimationFrame(animate);
+    </script>
+    <script>
+        (function () {
+            const SRC = './assets/you-tian-hui-zai-xiang-jian.mp3';
+            const PLAY_KEY = 'giftMusicPlaying';
+            const TIME_KEY = 'giftMusicTime';
+
+            function initMusicTurntable() {
+                const btn = document.getElementById('musicToggle');
+                if (!btn || btn.dataset.musicReady === '1') return;
+                btn.dataset.musicReady = '1';
+
+                let audio = window.__giftMusicAudio || document.getElementById('siteBgm') || document.getElementById('yesSound');
+                if (!audio) {
+                    audio = new Audio(SRC);
+                    audio.id = 'siteBgm';
+                    audio.preload = 'auto';
+                }
+                if (!audio.parentNode) {
+                    document.body.appendChild(audio);
+                }
+                audio.preload = 'auto';
+                audio.autoplay = true;
+                audio.loop = true;
+                audio.volume = 0.55;
+                window.__giftMusicAudio = audio;
+
+                const savedTime = Number(sessionStorage.getItem(TIME_KEY));
+                if (Number.isFinite(savedTime) && savedTime > 0) {
+                    const restore = () => { try { audio.currentTime = savedTime; } catch (e) {} };
+                    audio.readyState > 0 ? restore() : audio.addEventListener('loadedmetadata', restore, { once: true });
+                }
+
+                const sync = isPlaying => {
+                    btn.classList.toggle('is-playing', isPlaying);
+                    btn.setAttribute('aria-pressed', String(isPlaying));
+                    const label = isPlaying ? '暂停音乐' : '播放音乐';
+                    btn.setAttribute('aria-label', label);
+                    btn.title = label;
+                };
+                let shouldPlayMusic = true;
+
+                const play = async () => {
+                    shouldPlayMusic = true;
+
+                    try {
+                        await audio.play();
+                        sessionStorage.setItem(PLAY_KEY, '1');
+                        sync(true);
+                    } catch (e) {
+                        sessionStorage.setItem(PLAY_KEY, '1');
+                        sync(false);
+                    }
+                };
+                const pause = () => {
+                    shouldPlayMusic = false;
+                    audio.pause();
+                    sessionStorage.setItem(PLAY_KEY, '0');
+                    sync(false);
+                };
+
+                btn.addEventListener('click', () => audio.paused ? play() : pause());
+                audio.addEventListener('play', () => sync(true));
+                audio.addEventListener('pause', () => sync(false));
+                window.addEventListener('pagehide', () => {
+                    sessionStorage.setItem(TIME_KEY, String(audio.currentTime || 0));
+                    sessionStorage.setItem(PLAY_KEY, shouldPlayMusic ? '1' : '0');
+                });
+                sync(!audio.paused);
+
+                const resume = () => {
+                    if (shouldPlayMusic && audio.paused) {
+                        play();
+                    }
+                };
+
+                play();
+                window.addEventListener('pointerdown', resume, { passive: true });
+                window.addEventListener('keydown', resume);
+            }
+
+            window.initMusicTurntable = initMusicTurntable;
+            initMusicTurntable();
+        }());
+    </script>
+</body>
+</html>

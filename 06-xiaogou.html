@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>可以一直陪在小狗大王身边吗</title>
+    <link rel="stylesheet" href="./xiaogou-assets/style.css">
+    <link rel="stylesheet" href="./assets/dog-theme.css">
+    <style>
+        .xiaogou-nav {
+            position: fixed;
+            left: 50%;
+            bottom: max(16px, env(safe-area-inset-bottom, 0px));
+            z-index: 50;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            width: min(92vw, 520px);
+            transform: translateX(-50%);
+        }
+
+        .xiaogou-nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 120px;
+            min-height: 38px;
+            padding: 8px 16px;
+            box-sizing: border-box;
+            border: 1px solid rgba(67, 111, 136, 0.24);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.66);
+            color: #28485c;
+            font-family: Arial, sans-serif;
+            font-size: clamp(0.8rem, 2.4vw, 0.9rem);
+            line-height: 1.2;
+            text-decoration: none;
+            white-space: nowrap;
+            box-shadow:
+                0 8px 20px rgba(69, 111, 137, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.62);
+            backdrop-filter: blur(14px) saturate(1.05);
+            -webkit-backdrop-filter: blur(14px) saturate(1.05);
+            transition: transform 0.24s ease, background 0.24s ease, box-shadow 0.24s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .xiaogou-nav-link:hover {
+            background: rgba(255, 255, 255, 0.84);
+            transform: translateY(-2px);
+            box-shadow:
+                0 12px 26px rgba(69, 111, 137, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.72);
+        }
+
+        .xiaogou-nav-link.primary {
+            border-color: rgba(255, 95, 122, 0.38);
+            background: linear-gradient(135deg, #ff8fa2 0%, #ff4f6d 46%, #d92545 100%);
+            color: #ffffff;
+            box-shadow:
+                0 10px 24px rgba(215, 50, 76, 0.24),
+                inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+
+        .xiaogou-nav-link.primary:hover {
+            box-shadow:
+                0 14px 30px rgba(215, 50, 76, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.36);
+        }
+
+        @media (max-width: 520px) {
+            .xiaogou-nav-link {
+                min-height: 40px;
+                padding: 9px 14px;
+            }
+        }
+    </style>
+    <script src="./xiaogou-assets/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <audio id="yesSound" src="./assets/you-tian-hui-zai-xiang-jian.mp3" loop=""></audio>
+    <button class="music-btn" id="musicToggle" type="button" aria-label="播放音乐" aria-pressed="false" title="播放音乐">
+        <span class="music-disc" aria-hidden="true"></span>
+    </button>
+    <div class="container">
+        <img id="mainImage" src="./xiaogou-assets/0a642d289ae2febbd00beb6fb7f1807d.png" alt="爱心">
+        <h1 id="question">可以一直陪在小狗大王身边吗</h1>
+        <div class="buttons">
+            <button id="yes">可以</button>
+            <button id="no">不要</button>
+        </div>
+    </div>
+    <nav class="xiaogou-nav" aria-label="页面导航">
+        <a class="xiaogou-nav-link" href="./03-letter.html">回到上一页</a>
+        <a class="xiaogou-nav-link primary" href="./04-heart.html">去看我藏到最后的话➡️</a>
+    </nav>
+    <canvas id="c" class="c" style="z-index: -1;text-align: center;" width="150" height="919"></canvas>
+
+    <script>
+    const images = [
+        'https://y.cf6.top/uploads2/muban/silent/8e2317bb70ec0beeb30f4522cac1e915.png',
+        'https://y.cf6.top/uploads2/muban/silent/85e54dee5f519ff1a2b8aa7e370db816.png',
+        'https://y.cf6.top/uploads2/muban/silent/74c1e4c813a3fc129c9bea588d00c4d7.png',
+        'https://y.cf6.top/uploads2/muban/silent/61cff1367160c5009001e06a0d0e089e.png',
+        'https://y.cf6.top/uploads2/muban/silent/4f8cf95a226175ba3451ee0080a39ad7.png'
+    ];
+    const localFallbackImage = './xiaogou-assets/0a642d289ae2febbd00beb6fb7f1807d.png';
+    const yestext = '你最最最好了小ed！！！(´▽｀)';
+          const noTexts = [
+            "？你认真的吗…",
+            "要不再想想？",
+            "不许选这个！",
+            "我会很伤心…",
+            "不行:("
+        ];
+        var canvas = document.getElementById("c");
+        var ctx = canvas.getContext("2d");
+        var c = $("#c");
+        var w, h;
+        var pi = Math.PI;
+        var all_attribute = {
+            num: 10,
+            start_probability: 0.1,
+            size_min: 1,
+            size_max: 2,
+            size_add_min: 0.3,
+            size_add_max: 0.5,
+            opacity_min: 0.5,
+            opacity_max: 0.5,
+            opacity_prev_min: .003,
+            opacity_prev_max: .005,
+            light_min: 0,
+            light_max: 90
+        };
+        var style_color = find_random(0, 360);
+        var all_element = [];
+
+        function start() {
+
+            window.requestAnimationFrame(start);
+            style_color += 0.1;
+            ctx.fillStyle = 'hsl(' + style_color + ',100%,97%)';
+            ctx.fillRect(0, 0, w, h);
+            if (all_element.length < all_attribute.num && Math.random() < all_attribute.start_probability) {
+                all_element.push(new ready_run);
+            }
+            all_element.map(function (line) {
+                line.to_step();
+            })
+        }
+
+        function ready_run() {
+            this.to_reset();
+        }
+
+        function arc_heart(x, y, z, m) {
+            y -= m * 10;
+            ctx.moveTo(x, y);
+            z *= 0.05;
+            ctx.bezierCurveTo(x, y - 3 * z, x - 5 * z, y - 15 * z, x - 25 * z, y - 15 * z);
+            ctx.bezierCurveTo(x - 55 * z, y - 15 * z, x - 55 * z, y + 22.5 * z, x - 55 * z, y + 22.5 * z);
+            ctx.bezierCurveTo(x - 55 * z, y + 40 * z, x - 35 * z, y + 62 * z, x, y + 80 * z);
+            ctx.bezierCurveTo(x + 35 * z, y + 62 * z, x + 55 * z, y + 40 * z, x + 55 * z, y + 22.5 * z);
+            ctx.bezierCurveTo(x + 55 * z, y + 22.5 * z, x + 55 * z, y - 15 * z, x + 25 * z, y - 15 * z);
+            ctx.bezierCurveTo(x + 10 * z, y - 15 * z, x, y - 3 * z, x, y);
+        }
+
+        ready_run.prototype = {
+            to_reset: function () {
+                var t = this;
+                t.x = find_random(0, w);
+                t.y = find_random(0, h);
+                t.size = find_random(all_attribute.size_min, all_attribute.size_max);
+                t.size_change = find_random(all_attribute.size_add_min, all_attribute.size_add_max);
+                t.opacity = find_random(all_attribute.opacity_min, all_attribute.opacity_max);
+                t.opacity_change = find_random(all_attribute.opacity_prev_min, all_attribute.opacity_prev_max);
+                t.light = find_random(all_attribute.light_min, all_attribute.light_max);
+                t.color = 'hsl(330, 100%, 75%)';
+            },
+            to_step: function () {
+                var t = this;
+                t.opacity -= t.opacity_change;
+                t.size += t.size_change;
+                if (t.opacity <= 0) {
+                    t.to_reset();
+                    return false;
+                }
+                ctx.fillStyle = t.color;
+                ctx.globalAlpha = t.opacity;
+                ctx.beginPath();
+                arc_heart(t.x, t.y, t.size, t.size);
+                ctx.closePath();
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function window_resize() {
+            w = window.innerWidth;
+            h = window.innerHeight;
+            canvas.width = w;
+            canvas.height = h;
+        }
+
+        $(window).resize(function () {
+            window_resize();
+        });
+
+        function find_random(num_one, num_two) {
+            return Math.random() * (num_two - num_one) + num_one;
+        }
+    </script>
+
+    <script>
+
+
+let firstLevelDomain = 1;
+if(firstLevelDomain == 1){
+       
+        const yesSound = document.getElementById('yesSound');
+        const musicToggle = document.getElementById('musicToggle');
+        let yesButton = document.getElementById("yes");
+        let noButton = document.getElementById("no");
+        let questionText = document.getElementById("question");
+        let mainImage = document.getElementById("mainImage");
+        mainImage.addEventListener("error", function () {
+            mainImage.src = localFallbackImage;
+        });
+
+        function createXiaogouNav() {
+            const nav = document.createElement('nav');
+
+            nav.className = 'xiaogou-nav';
+            nav.setAttribute('aria-label', '页面导航');
+            nav.innerHTML = `
+                <a class="xiaogou-nav-link" href="./03-letter.html">回到上一页</a>
+                <a class="xiaogou-nav-link primary" href="./04-heart.html">去看我藏到最后的话➡️</a>
+            `;
+
+            return nav;
+        }
+
+        let clickCount = 0;
+        noButton.addEventListener("click", function () {
+            
+            clickCount++;
+            let yesSize = 1 + (clickCount * 1.2);
+            yesButton.style.transform = `scale(${yesSize})`;
+            let noOffset = clickCount * 50;
+            noButton.style.transform = `translateX(${noOffset}px)`;
+            let moveUp = clickCount * 25;
+            mainImage.style.transform = `translateY(-${moveUp}px)`;
+            questionText.style.transform = `translateY(-${moveUp}px)`;
+             if (clickCount <= 5) {
+                noButton.innerText = noTexts[clickCount - 1];
+            }
+            if (clickCount === 1) {
+                mainImage.src = images[0];
+            }
+
+            if (clickCount === 2) {
+                mainImage.src = images[1];
+            }
+
+            if (clickCount === 3) {
+                mainImage.src = images[2];
+            }
+
+            if (clickCount === 4) {
+                mainImage.src = images[3];
+            }
+
+            if (clickCount >= 5) {
+                mainImage.src = images[3];
+            }
+        });
+
+        yesButton.addEventListener("click", function () {
+            setTimeout(function () {
+                yesSound.play().catch(function () {});
+            }, 100);
+            window_resize();
+            // 启动动画
+            start();
+            const yesScreen = document.createElement('div');
+            yesScreen.className = 'yes-screen';
+            yesScreen.innerHTML = `
+                <h1 class="yes-text">${yestext}</h1>
+                <img src="${images[4]}" alt="拥抱" class="yes-image">
+            `;
+            const yesImage = yesScreen.querySelector('.yes-image');
+            if (yesImage) {
+                yesImage.addEventListener('error', function () {
+                    yesImage.src = localFallbackImage;
+                });
+            }
+            // 清空 body 并添加新结构和 canvas
+            document.body.innerHTML = '';
+            if (yesSound) {
+                document.body.appendChild(yesSound);
+            }
+
+            if (musicToggle) {
+                document.body.appendChild(musicToggle);
+            }
+
+            document.body.appendChild(yesScreen);
+            document.body.appendChild(createXiaogouNav());
+            document.body.appendChild(canvas);
+            document.body.style.overflow = "hidden";
+            document.getElementById('c').classList.remove('c');
+
+        });
+ 
+
+
+};
+     
+           
+    </script>
+    <script>
+        (function () {
+            const SRC = './assets/you-tian-hui-zai-xiang-jian.mp3';
+            const PLAY_KEY = 'giftMusicPlaying';
+            const TIME_KEY = 'giftMusicTime';
+
+            function initMusicTurntable() {
+                const btn = document.getElementById('musicToggle');
+                if (!btn || btn.dataset.musicReady === '1') return;
+                btn.dataset.musicReady = '1';
+
+                let audio = window.__giftMusicAudio || document.getElementById('siteBgm') || document.getElementById('yesSound');
+                if (!audio) {
+                    audio = new Audio(SRC);
+                    audio.id = 'siteBgm';
+                    audio.preload = 'auto';
+                }
+                if (!audio.parentNode) {
+                    document.body.appendChild(audio);
+                }
+                audio.preload = 'auto';
+                audio.autoplay = true;
+                audio.loop = true;
+                audio.volume = 0.55;
+                window.__giftMusicAudio = audio;
+
+                const savedTime = Number(sessionStorage.getItem(TIME_KEY));
+                if (Number.isFinite(savedTime) && savedTime > 0) {
+                    const restore = () => { try { audio.currentTime = savedTime; } catch (e) {} };
+                    audio.readyState > 0 ? restore() : audio.addEventListener('loadedmetadata', restore, { once: true });
+                }
+
+                const sync = isPlaying => {
+                    btn.classList.toggle('is-playing', isPlaying);
+                    btn.setAttribute('aria-pressed', String(isPlaying));
+                    const label = isPlaying ? '暂停音乐' : '播放音乐';
+                    btn.setAttribute('aria-label', label);
+                    btn.title = label;
+                };
+                let shouldPlayMusic = true;
+
+                const play = async () => {
+                    shouldPlayMusic = true;
+
+                    try {
+                        await audio.play();
+                        sessionStorage.setItem(PLAY_KEY, '1');
+                        sync(true);
+                    } catch (e) {
+                        sessionStorage.setItem(PLAY_KEY, '1');
+                        sync(false);
+                    }
+                };
+                const pause = () => {
+                    shouldPlayMusic = false;
+                    audio.pause();
+                    sessionStorage.setItem(PLAY_KEY, '0');
+                    sync(false);
+                };
+
+                btn.addEventListener('click', () => audio.paused ? play() : pause());
+                audio.addEventListener('play', () => sync(true));
+                audio.addEventListener('pause', () => sync(false));
+                window.addEventListener('pagehide', () => {
+                    sessionStorage.setItem(TIME_KEY, String(audio.currentTime || 0));
+                    sessionStorage.setItem(PLAY_KEY, shouldPlayMusic ? '1' : '0');
+                });
+                sync(!audio.paused);
+
+                const resume = () => {
+                    if (shouldPlayMusic && audio.paused) {
+                        play();
+                    }
+                };
+
+                play();
+                window.addEventListener('pointerdown', resume, { passive: true });
+                window.addEventListener('keydown', resume);
+            }
+
+            window.initMusicTurntable = initMusicTurntable;
+            initMusicTurntable();
+        }());
+    </script>
+
+
+
+</body></html>
