@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="icon" href="data:,">
     <title>给小ed的礼物 · 小狗大王</title>
     <link rel="stylesheet" href="./xiaogou-assets/style.css">
     <link rel="stylesheet" href="./assets/dog-theme.css">
@@ -104,7 +105,7 @@
         'https://y.cf6.top/uploads2/muban/silent/4f8cf95a226175ba3451ee0080a39ad7.png'
     ];
     const localFallbackImage = './xiaogou-assets/0a642d289ae2febbd00beb6fb7f1807d.png';
-    const yestext = '你最最最好了小ed！！！(´▽｀)';
+    const yestext = '你最最最好了小ed';
           const noTexts = [
             "？你认真的吗…",
             "要不再想想？",
@@ -275,9 +276,12 @@ if(firstLevelDomain == 1){
         });
 
         yesButton.addEventListener("click", function () {
-            setTimeout(function () {
-                yesSound.play().catch(function () {});
-            }, 100);
+            if (window.parent === window) {
+                setTimeout(function () {
+                    yesSound.play().catch(function () {});
+                }, 100);
+            }
+
             window_resize();
             // 启动动画
             start();
@@ -325,6 +329,15 @@ if(firstLevelDomain == 1){
 
             function initMusicTurntable() {
                 const btn = document.getElementById('musicToggle');
+                if (window.parent !== window) {
+                    if (btn) {
+                        btn.hidden = true;
+                        btn.style.display = 'none';
+                    }
+
+                    return;
+                }
+
                 if (!btn || btn.dataset.musicReady === '1') return;
                 btn.dataset.musicReady = '1';
 

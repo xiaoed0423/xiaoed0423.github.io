@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:,">
     <meta name="theme-color" content="#0d0610">
     <title>给小ed的礼物 · 小狗大王</title>
     <style>
@@ -254,7 +255,7 @@
 
     <nav class="nav" aria-label="页面导航">
         <a class="nav-link" href="./04-heart.html">回到上一页</a>
-        <a class="nav-link primary is-hidden" id="homeLink" href="./index.html" tabindex="-1">回到开场</a>
+        <a class="nav-link primary is-hidden" id="homeLink" href="./00-intro.html" tabindex="-1">回到开场</a>
     </nav>
 
     <script>
@@ -551,6 +552,15 @@
 
             function initMusicTurntable() {
                 const btn = document.getElementById('musicToggle');
+                if (window.parent !== window) {
+                    if (btn) {
+                        btn.hidden = true;
+                        btn.style.display = 'none';
+                    }
+
+                    return;
+                }
+
                 if (!btn || btn.dataset.musicReady === '1') return;
                 btn.dataset.musicReady = '1';
 

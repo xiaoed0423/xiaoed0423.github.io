@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:,">
     <meta name="theme-color" content="#0d0610">
     <title>给小ed的礼物 · 小狗大王</title>
     <style>
@@ -774,6 +775,15 @@
 
             function initMusicTurntable() {
                 const btn = document.getElementById('musicToggle');
+                if (window.parent !== window) {
+                    if (btn) {
+                        btn.hidden = true;
+                        btn.style.display = 'none';
+                    }
+
+                    return;
+                }
+
                 if (!btn || btn.dataset.musicReady === '1') return;
                 btn.dataset.musicReady = '1';
 
