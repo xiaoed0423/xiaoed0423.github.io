@@ -47,6 +47,7 @@
             const audio = new Audio(MUSIC_SRC);
 
             let shouldPlayMusic = sessionStorage.getItem(PLAY_KEY) !== '0';
+            let lastTouchNavigationTime = 0;
 
             audio.id = 'siteBgm';
             audio.preload = 'auto';
@@ -109,6 +110,13 @@
                 }
             }
 
+            function bindResumeEvent(target) {
+                target.addEventListener('pointerdown', resume, { passive: true });
+                target.addEventListener('touchstart', resume, { passive: true });
+                target.addEventListener('click', resume, true);
+                target.addEventListener('keydown', resume);
+            }
+
             function getFramePageName() {
                 try {
                     const pathname = frame.contentWindow.location.pathname;
@@ -134,10 +142,95 @@
                 });
             }
 
+            function getInternalPageFromHref(href, baseUrl) {
+                let url = null;
+
+                try {
+                    url = new URL(href, baseUrl);
+                } catch (e) {
+                    return '';
+                }
+
+                if (url.origin !== window.location.origin) {
+                    return '';
+                }
+
+                const fileName = url.pathname.substring(url.pathname.lastIndexOf('/') + 1);
+
+                if (!fileName || !fileName.endsWith('.html')) {
+                    return '';
+                }
+
+                return `./${fileName}${url.search}${url.hash}`;
+            }
+
+            function navigateFrame(pageName) {
+                if (!pageName || pageName === './index.html') {
+                    pageName = DEFAULT_PAGE;
+                }
+
+                sessionStorage.setItem(PAGE_KEY, pageName);
+                frame.src = pageName;
+            }
+
+            function findLinkTarget(target, frameDocument) {
+                let current = target;
+
+                while (current && current !== frameDocument) {
+                    if (current.tagName && current.tagName.toLowerCase() === 'a' && current.getAttribute('href')) {
+                        return current;
+                    }
+
+                    current = current.parentNode;
+                }
+
+                return null;
+            }
+
+            function bindFrameLinks(frameDocument) {
+                const handleLink = event => {
+                    const link = findLinkTarget(event.target, frameDocument);
+
+                    if (!link) {
+                        return;
+                    }
+
+                    const pageName = getInternalPageFromHref(link.getAttribute('href'), frameDocument.location.href);
+
+                    if (!pageName) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    resume();
+                    navigateFrame(pageName);
+                };
+
+                frameDocument.addEventListener('touchend', event => {
+                    const now = Date.now();
+
+                    if (now - lastTouchNavigationTime < 450) {
+                        return;
+                    }
+
+                    lastTouchNavigationTime = now;
+                    handleLink(event);
+                }, false);
+
+                frameDocument.addEventListener('click', event => {
+                    if (Date.now() - lastTouchNavigationTime < 450) {
+                        event.preventDefault();
+                        return;
+                    }
+
+                    handleLink(event);
+                }, true);
+            }
+
             function bindFrameGestures(frameDocument) {
-                frameDocument.addEventListener('pointerdown', resume, { passive: true });
-                frameDocument.addEventListener('keydown', resume);
+                bindResumeEvent(frameDocument);
                 frameDocument.addEventListener('click', saveMusicState, true);
+                frameDocument.addEventListener('touchstart', saveMusicState, { passive: true });
             }
 
             function handleFrameLoad() {
@@ -159,6 +252,7 @@
                     hideChildMusicButton(frameDocument);
                     quietChildAudio(frameDocument);
                     bindFrameGestures(frameDocument);
+                    bindFrameLinks(frameDocument);
                     resume();
                 } catch (e) {}
             }
@@ -183,8 +277,9 @@
             audio.addEventListener('timeupdate', saveMusicState);
             audio.addEventListener('pause', saveMusicState);
             frame.addEventListener('load', handleFrameLoad);
-            document.addEventListener('pointerdown', resume, { passive: true });
-            document.addEventListener('keydown', resume);
+            bindResumeEvent(document);
+            document.addEventListener('WeixinJSBridgeReady', resume, false);
+            document.addEventListener('YixinJSBridgeReady', resume, false);
             window.addEventListener('pagehide', saveMusicState);
             window.addEventListener('beforeunload', saveMusicState);
 
